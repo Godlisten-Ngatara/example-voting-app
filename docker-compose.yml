@@ -1,0 +1,56 @@
+services:
+  vote:
+    build: ./vote
+    image: vote
+    container_name: vote
+    ports:
+      - "8080:80"
+    networks:
+      - vote-net
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine3.23
+    container_name: redis
+    networks:
+      - vote-net
+
+  worker:
+    build: ./worker
+    image: worker
+    container_name: worker
+    networks:
+      - vote-net
+    depends_on:
+      - redis
+      - db
+
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - vote-db-data:/var/lib/postgresql/data
+    networks:
+      - vote-net
+
+  result:
+    build: ./result
+    image: result
+    container_name: result
+    ports:
+      - "8081:80"
+    networks:
+      - vote-net
+    depends_on:
+      - db
+
+networks:
+  vote-net:
+    external: true
+
+volumes:
+  vote-db-data:
+    external: true
