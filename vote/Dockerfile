@@ -10,4 +10,4 @@ COPY . .
 
 EXPOSE 80
 
-CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:80"]
+CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:80", "--access-logfile", "-"]
