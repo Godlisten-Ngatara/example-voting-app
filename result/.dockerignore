@@ -1,0 +1,19 @@
+# Local dependencies (installed inside the image by npm ci)
+node_modules/
+npm-debug.log*
+
+# End-to-end test files (not needed to run the app)
+tests/
+
+# Secrets and local config
+.env
+.env.*
+
+# Editor/OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Docker build files (not needed inside the image)
+Dockerfile
+.dockerignore
