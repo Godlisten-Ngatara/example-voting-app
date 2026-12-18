@@ -3,6 +3,7 @@ services:
     build: ./vote
     image: vote
     container_name: vote
+    restart: unless-stopped
     ports:
       - "8080:80"
     networks:
@@ -20,6 +21,7 @@ services:
   redis:
     image: redis:alpine3.23
     container_name: redis
+    restart: unless-stopped
     networks:
       - vote-net
     healthcheck:
@@ -33,6 +35,7 @@ services:
     build: ./worker
     image: worker
     container_name: worker
+    restart: unless-stopped
     networks:
       - vote-net
     depends_on:
@@ -44,6 +47,7 @@ services:
   db:
     image: postgres:16-alpine
     container_name: db
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: postgres
     volumes:
@@ -61,6 +65,7 @@ services:
     build: ./result
     image: result
     container_name: result
+    restart: unless-stopped
     ports:
       - "8081:80"
     networks:
