@@ -42,10 +42,12 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
       POSTGRES_DB: postgres
       REDIS_HOST: redis
       REDIS_PORT: "6379"
+    secrets:
+      - db_password
     networks:
       - vote-net
     depends_on:
@@ -59,9 +61,11 @@ services:
     container_name: db
     restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
     volumes:
       - vote-db-data:/var/lib/postgresql/data
+    secrets:
+      - db_password
     networks:
       - vote-net
     healthcheck:
@@ -81,8 +85,10 @@ services:
     environment:
       POSTGRES_HOST: db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
       POSTGRES_DB: postgres
+    secrets:
+      - db_password
     networks:
       - vote-net
     depends_on:
@@ -102,3 +108,7 @@ networks:
 volumes:
   vote-db-data:
     external: true
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

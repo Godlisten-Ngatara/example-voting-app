@@ -1,5 +1,6 @@
 using System;
 using System.Data.Common;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
@@ -20,7 +21,7 @@ namespace Worker
                 {
                     Host = GetEnv("POSTGRES_HOST", "db"),
                     Username = GetEnv("POSTGRES_USER", "postgres"),
-                    Password = GetEnv("POSTGRES_PASSWORD", "postgres"),
+                    Password = GetSecret("POSTGRES_PASSWORD", "postgres"),
                     Database = GetEnv("POSTGRES_DB", "postgres")
                 }.ConnectionString;
                 var redisHost = GetEnv("REDIS_HOST", "redis");
@@ -81,6 +82,18 @@ namespace Worker
         {
             var value = Environment.GetEnvironmentVariable(name);
             return string.IsNullOrEmpty(value) ? defaultValue : value;
+        }
+
+        // Read a secret from the file named in NAME_FILE (e.g. a Docker secret),
+        // falling back to the NAME environment variable, then to a default.
+        private static string GetSecret(string name, string defaultValue)
+        {
+            var file = Environment.GetEnvironmentVariable(name + "_FILE");
+            if (!string.IsNullOrEmpty(file))
+            {
+                return File.ReadAllText(file).TrimEnd('\r', '\n');
+            }
+            return GetEnv(name, defaultValue);
         }
 
         private static NpgsqlConnection OpenDbConnection(string connectionString)

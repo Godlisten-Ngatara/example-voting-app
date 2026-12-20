@@ -17,9 +17,19 @@ io.on('connection', function (socket) {
   });
 });
 
+// Read a secret from the file named in NAME_FILE (e.g. a Docker secret),
+// falling back to the NAME environment variable, then to a default.
+function readSecret(name, defaultValue) {
+  var file = process.env[name + '_FILE'];
+  if (file) {
+    return require('fs').readFileSync(file, 'utf8').replace(/[\r\n]+$/, '');
+  }
+  return process.env[name] || defaultValue;
+}
+
 var dbHost = process.env.POSTGRES_HOST || 'db',
     dbUser = process.env.POSTGRES_USER || 'postgres',
-    dbPassword = process.env.POSTGRES_PASSWORD || 'postgres',
+    dbPassword = readSecret('POSTGRES_PASSWORD', 'postgres'),
     dbName = process.env.POSTGRES_DB || 'postgres';
 
 var pool = new Pool({
