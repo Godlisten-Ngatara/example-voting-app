@@ -1,9 +1,19 @@
+# Security settings shared by the services (YAML anchor, merged with <<: *hardening)
+x-hardening: &hardening
+  read_only: true                 # the container filesystem cannot be changed
+  tmpfs:
+    - /tmp                        # writable in-memory scratch space
+  cap_drop: [ALL]                 # no Linux capabilities at all
+  security_opt:
+    - no-new-privileges:true      # setuid programs cannot raise privileges
+
 services:
   vote:
     build: ./vote
     image: vote
     container_name: vote
     restart: unless-stopped
+    <<: *hardening
     ports:
       - "8080:8080"
     environment:
@@ -25,6 +35,13 @@ services:
     image: redis:alpine3.23
     container_name: redis
     restart: unless-stopped
+    <<: *hardening
+    cap_add:                      # the entrypoint switches from root to the redis user
+      - SETUID
+      - SETGID
+    tmpfs:                        # replaces the shared list, so /tmp is repeated
+      - /data:uid=999,gid=999       # snapshot saves; the queue is not kept across restarts
+      - /tmp
     networks:
       - vote-net
     healthcheck:
@@ -39,6 +56,7 @@ services:
     image: worker
     container_name: worker
     restart: unless-stopped
+    <<: *hardening
     environment:
       POSTGRES_HOST: db
       POSTGRES_USER: postgres
@@ -62,6 +80,14 @@ services:
     image: postgres:16-alpine
     container_name: db
     restart: unless-stopped
+    <<: *hardening
+    cap_add:                      # the entrypoint switches from root to the postgres user
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE              # root must enter the postgres-owned (mode 700) data folder
+    tmpfs:                        # writable in-memory folders; the rest is read-only
+      - /run/postgresql:uid=70,gid=70,mode=3775   # socket and lock file, already owned by postgres
+      - /tmp
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
     volumes:
@@ -82,6 +108,7 @@ services:
     image: result
     container_name: result
     restart: unless-stopped
+    <<: *hardening
     ports:
       - "8081:8080"
     environment:
