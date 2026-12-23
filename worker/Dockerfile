@@ -18,4 +18,7 @@ WORKDIR /app
 
 COPY --from=build /app .
 
+# Run as the unprivileged "app" user that ships with the .NET images (uid 1654)
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "Worker.dll"]
