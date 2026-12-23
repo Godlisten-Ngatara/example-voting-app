@@ -13,6 +13,12 @@ services:
     image: vote
     container_name: vote
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:                   # peak seen: 50% CPU, 42 MiB, 2 PIDs
+          cpus: "1.0"
+          memory: 256M
+          pids: 100
     <<: *hardening
     ports:
       - "8080:8080"
@@ -35,6 +41,12 @@ services:
     image: redis:alpine3.23
     container_name: redis
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:                   # peak seen: 9% CPU, 6 MiB, 6 PIDs
+          cpus: "0.5"
+          memory: 128M
+          pids: 64
     <<: *hardening
     cap_add:                      # the entrypoint switches from root to the redis user
       - SETUID
@@ -56,6 +68,12 @@ services:
     image: worker
     container_name: worker
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:                   # peak seen: 20% CPU, 34 MiB, 24 PIDs
+          cpus: "0.5"
+          memory: 256M
+          pids: 100
     <<: *hardening
     environment:
       POSTGRES_HOST: db
@@ -80,6 +98,12 @@ services:
     image: postgres:16-alpine
     container_name: db
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:                   # peak seen: 9% CPU, 24 MiB, 8 PIDs; one process per connection
+          cpus: "1.0"
+          memory: 512M
+          pids: 200
     <<: *hardening
     cap_add:                      # the entrypoint switches from root to the postgres user
       - SETUID
@@ -108,6 +132,12 @@ services:
     image: result
     container_name: result
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:                   # peak seen: 14% CPU, 37 MiB, 18 PIDs
+          cpus: "0.5"
+          memory: 256M
+          pids: 100
     <<: *hardening
     init: true                    # tini as PID 1: forwards SIGTERM to node, reaps zombies
     ports:
